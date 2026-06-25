@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Conteúdo Educativo', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-book-open text-success me-2"></i>Conteúdo Educativo</h1>
+    <p>Aprofunde seu conhecimento sobre o uso consciente da água</p>
+  </div>
+</div>
+
+<div th:if="${#lists.isEmpty(conteudos)}" class="empty-state">
+  <i class="fas fa-book-open"></i>
+  <h5>Nenhum conteúdo disponível</h5>
+  <p class="text-muted">Em breve teremos novos artigos e materiais educativos.</p>
+</div>
+
+<div class="row g-3" th:unless="${#lists.isEmpty(conteudos)}">
+  <div class="col-sm-6 col-lg-4" th:each="c : ${conteudos}">
+    <div class="conteudo-card card h-100 fade-in">
+      <!-- Level color strip -->
+      <div style="height:4px;"
+           th:style="'height:4px;background:' + (${c.nivel.name() == 'BASICO'} ? '#059669' : (${c.nivel.name() == 'INTERMEDIARIO'} ? '#d97706' : '#dc2626'))">
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge"
+                th:classappend="${'bg-' + c.nivelBadgeColor}"
+                th:text="${c.nivelLabel}">Básico</span>
+          <small class="text-muted">
+            <i class="far fa-clock me-1"></i><span th:text="${c.tempoLeitura}">5</span> min leitura
+          </small>
+        </div>
+        <h5 class="fw-bold text-truncate-2 mb-2" th:text="${c.titulo}">Título</h5>
+        <p class="text-muted small text-truncate-3 mb-3" th:text="${c.descricao}">Desc</p>
+
+        <!-- Video badge -->
+        <div th:if="${c.videoUrl != null and !c.videoUrl.isEmpty()}" class="mb-3">
+          <span class="badge bg-danger-subtle text-danger">
+            <i class="fab fa-youtube me-1"></i>Inclui vídeo
+          </span>
+        </div>
+
+        <!-- Content preview -->
+        <div class="bg-light rounded-3 p-3 mb-3" style="font-size:.82rem;line-height:1.6;max-height:100px;overflow:hidden;position:relative;">
+          <span th:text="${#strings.abbreviate(c.conteudo, 200)}">...</span>
+          <div style="position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,#f8f9fa);"></div>
+        </div>
+      </div>
+
+      <div class="card-footer bg-transparent border-0 pt-0">
+        <!-- Modal trigger -->
+        <button type="button" class="btn btn-success btn-sm w-100"
+                data-bs-toggle="modal"
+                th:attr="data-bs-target='#modal-' + ${c.id}"
+                th:id="'btn-' + ${c.id}">
+          <i class="fas fa-book-reader me-1"></i>Ler conteúdo completo
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Content Modals -->
+<div th:each="c : ${conteudos}">
+  <div class="modal fade" th:id="'modal-' + ${c.id}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <span class="badge me-2"
+                  th:classappend="${'bg-' + c.nivelBadgeColor}"
+                  th:text="${c.nivelLabel}">Básico</span>
+            <h5 class="modal-title d-inline" th:text="${c.titulo}">Título</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex align-items-center gap-3 mb-4 text-muted small">
+            <span><i class="far fa-clock me-1"></i><span th:text="${c.tempoLeitura}">5</span> min</span>
+            <span><i class="fas fa-signal me-1"></i><span th:text="${c.nivelLabel}">Básico</span></span>
+          </div>
+          <p class="lead mb-4" th:text="${c.descricao}">Desc</p>
+          <!-- Video -->
+          <div th:if="${c.videoEmbedUrl != null}" class="ratio ratio-16x9 mb-4 rounded overflow-hidden">
+            <iframe th:src="${c.videoEmbedUrl}" allowfullscreen class="rounded"></iframe>
+          </div>
+          <div style="white-space:pre-line;line-height:1.8;" th:text="${c.conteudo}">Conteúdo</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pagination -->
+<nav th:if="${totalPages > 1}" class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    <li class="page-item" th:classappend="${!hasPrev ? 'disabled' : ''}">
+      <a class="page-link" th:href="@{/conteudo(page=${currentPage - 1})}">
+        <i class="fas fa-chevron-left"></i>
+      </a>
+    </li>
+    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+        th:classappend="${i == currentPage ? 'active' : ''}">
+      <a class="page-link" th:href="@{/conteudo(page=${i})}" th:text="${i + 1}">1</a>
+    </li>
+    <li class="page-item" th:classappend="${!hasNext ? 'disabled' : ''}">
+      <a class="page-link" th:href="@{/conteudo(page=${currentPage + 1})}">
+        <i class="fas fa-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+</th:block>
+</body>
+</html>

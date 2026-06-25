@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(${perfilUser.nome + ' - Perfil Público'}, ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">
+    <i class="fas fa-arrow-left"></i> Voltar
+  </a>
+  <h1>Perfil de <span th:text="${perfilUser.nome}"></span></h1>
+</div>
+
+<div class="row g-4">
+  <!-- CARTÃO DO USUÁRIO -->
+  <div class="col-lg-5">
+    <div class="card sticky-top" style="top: 20px;">
+      <div class="card-body text-center py-5">
+        <!-- Avatar -->
+        <div class="mb-4">
+          <div class="avatar-large" style="
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 3rem;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+          ">
+            <span th:text="${iniciais}"></span>
+          </div>
+        </div>
+
+        <!-- Nome -->
+        <h2 class="mb-2" th:text="${perfilUser.nome}"></h2>
+        <p class="text-muted mb-4" th:text="${perfilUser.email}"></p>
+
+        <!-- Role Badge -->
+        <div class="mb-4">
+          <span th:if="${perfilUser.role.name() == 'ADMIN'}" class="badge bg-danger">
+            <i class="fas fa-shield-alt me-1"></i>Administrador
+          </span>
+          <span th:if="${perfilUser.role.name() == 'MODERADOR'}" class="badge bg-warning">
+            <i class="fas fa-user-shield me-1"></i>Moderador
+          </span>
+          <span th:if="${perfilUser.role.name() == 'USER'}" class="badge bg-primary">
+            <i class="fas fa-user me-1"></i>Membro
+          </span>
+        </div>
+
+        <!-- Status Ativo -->
+        <div th:if="${perfilUser.ativo}" class="alert alert-success alert-sm">
+          <i class="fas fa-check-circle me-2"></i>Usuário Ativo
+        </div>
+        <div th:unless="${perfilUser.ativo}" class="alert alert-warning alert-sm">
+          <i class="fas fa-info-circle me-2"></i>Usuário Inativo
+        </div>
+
+        <hr>
+
+        <!-- Data de Cadastro -->
+        <div class="text-center mb-3">
+          <small class="text-muted">
+            Membro desde <strong th:text="${#temporals.format(perfilUser.createdAt, 'dd/MM/yyyy')}"></strong>
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFORMAÇÕES DO USUÁRIO -->
+  <div class="col-lg-7">
+    <!-- BIO -->
+    <div class="card mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-user-circle text-primary me-2"></i>Bio</h5>
+      </div>
+      <div class="card-body">
+        <p th:if="${perfilUser.bio}" th:text="${perfilUser.bio}" class="mb-0"></p>
+        <p th:unless="${perfilUser.bio}" class="text-muted mb-0">
+          <em>Este usuário ainda não adicionou uma bio.</em>
+        </p>
+      </div>
+    </div>
+
+    <!-- METAS E OBJETIVOS -->
+    <div class="card mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-bullseye text-success me-2"></i>Metas e Economia</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="stat-box">
+              <div class="stat-label">Meta de Consumo Diário</div>
+              <div class="stat-value text-primary">
+                <span th:text="${#numbers.formatDecimal(perfilUser.metaConsumoDiario, 0, 'POINT', 1, 'POINT')}"></span> L/dia
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="stat-box">
+              <div class="stat-label">Pontos de Economia</div>
+              <div class="stat-value text-success">
+                <i class="fas fa-star text-warning me-2"></i><span th:text="${perfilUser.pontosEconomia}"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÚLTIMAS AÇÕES -->
+    <div class="card">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-history text-info me-2"></i>Últimas Ações</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 text-center">
+          <div class="col-md-6">
+            <small class="text-muted d-block">Último Login</small>
+            <strong th:if="${perfilUser.ultimoLogin}">
+              <span th:text="${#temporals.format(perfilUser.ultimoLogin, 'dd/MM/yyyy HH:mm')}"></span>
+            </strong>
+            <span th:unless="${perfilUser.ultimoLogin}" class="text-muted">Nunca entrou</span>
+          </div>
+          <div class="col-md-6">
+            <small class="text-muted d-block">Cadastrado em</small>
+            <strong th:text="${#temporals.format(perfilUser.createdAt, 'dd/MM/yyyy')}"></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stat-box {
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 0.5rem;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  .alert-sm {
+    padding: 0.5rem 1rem;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+</style>
+
+</th:block>
+</body>
+</html>

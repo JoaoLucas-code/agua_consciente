@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Meu Perfil', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-user-circle text-primary me-2"></i>Meu Perfil</h1>
+    <p>Gerencie suas informações e configurações de conta</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Profile card -->
+  <div class="col-lg-4">
+    <div class="card text-center mb-4">
+      <div class="card-body py-4">
+        <div class="profile-avatar" th:text="${user.initials}">U</div>
+        <h4 class="fw-bold mb-1" th:text="${user.nome}">Nome</h4>
+        <p class="text-muted mb-2" th:text="${user.email}">email</p>
+        <div class="mb-3">
+          <span class="badge bg-primary" th:if="${user.role.name() == 'ADMIN'}">
+            <i class="fas fa-crown me-1"></i>Administrador
+          </span>
+          <span class="badge bg-success" th:unless="${user.role.name() == 'ADMIN'}">
+            <i class="fas fa-leaf me-1"></i>Membro
+          </span>
+        </div>
+        <div class="profile-stats">
+          <div>
+            <div class="profile-stat-value" th:text="${user.pontosEconomia}">0</div>
+            <div class="profile-stat-label">Pontos</div>
+          </div>
+          <div>
+            <div class="profile-stat-value" th:text="${user.metaConsumoDiario != null ? user.metaConsumoDiario.intValue() : 150}">150</div>
+            <div class="profile-stat-label">Meta (L/dia)</div>
+          </div>
+        </div>
+        <p class="text-muted small mt-2 mb-0" th:if="${user.bio != null and !user.bio.isEmpty()}" th:text="${user.bio}">Bio</p>
+        <p class="text-muted small mt-2 mb-0" th:unless="${user.bio != null and !user.bio.isEmpty()}">
+          <em>Nenhuma bio adicionada ainda.</em>
+        </p>
+      </div>
+      <div class="card-footer text-muted small">
+        <i class="fas fa-calendar-alt me-1"></i>
+        Membro desde
+        <span th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'MMMM/yyyy', new java.util.Locale('pt','BR')) : 'N/A'}">Jan/2024</span>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-chart-bar me-2 text-primary"></i>Atividade</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between">
+            <span class="small"><i class="fas fa-droplet text-primary me-2"></i>Meta diária</span>
+            <strong class="small" th:text="${(user.metaConsumoDiario != null ? user.metaConsumoDiario.intValue() : 150) + ' L'}">150 L</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between">
+            <span class="small"><i class="fas fa-trophy text-warning me-2"></i>Pontos acumulados</span>
+            <strong class="small" th:text="${user.pontosEconomia}">0</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between">
+            <span class="small"><i class="fas fa-clock text-muted me-2"></i>Último acesso</span>
+            <span class="small text-muted" th:text="${user.ultimoLogin != null ? #temporals.format(user.ultimoLogin, 'dd/MM/yy HH:mm') : 'Agora'}">Agora</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit forms -->
+  <div class="col-lg-8">
+    <!-- Profile edit -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="fas fa-edit me-2"></i>Editar Informações</div>
+      <div class="card-body">
+        <form th:action="@{/perfil/atualizar}" method="post" class="form-loading">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nome completo</label>
+              <input type="text" class="form-control" name="nome"
+                     th:value="${user.nome}" required minlength="3">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">E-mail <small class="text-muted">(não editável)</small></label>
+              <input type="email" class="form-control bg-light" th:value="${user.email}" disabled>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Bio / Apresentação</label>
+              <textarea class="form-control" name="bio" rows="3"
+                        maxlength="300" placeholder="Conte um pouco sobre você..."
+                        th:text="${user.bio}"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Meta de consumo diário (L)</label>
+              <div class="input-group">
+                <input type="number" class="form-control" name="metaConsumoDiario"
+                       th:value="${user.metaConsumoDiario != null ? user.metaConsumoDiario.intValue() : 150}"
+                       min="50" max="500" step="10">
+                <span class="input-group-text">L/dia</span>
+              </div>
+              <small class="text-muted">ONU recomenda: 110 L/pessoa/dia</small>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-1"></i>Salvar alterações
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change password -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="fas fa-lock me-2"></i>Alterar Senha</div>
+      <div class="card-body">
+        <form th:action="@{/perfil/senha}" method="post" class="form-loading">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Senha atual</label>
+              <input type="password" class="form-control" name="senhaAtual" required placeholder="Senha atual">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Nova senha</label>
+              <input type="password" class="form-control" name="novaSenha"
+                     id="novaSenha" required minlength="6" placeholder="Mínimo 6 caracteres">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Confirmar nova senha</label>
+              <input type="password" class="form-control" name="novaSenhaConfirm"
+                     id="novaSenhaConfirm" required placeholder="Repita a senha">
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-warning">
+              <i class="fas fa-key me-1"></i>Alterar senha
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="card border-danger-subtle">
+      <div class="card-header text-danger border-danger-subtle bg-danger-subtle">
+        <i class="fas fa-exclamation-triangle me-2"></i>Zona de Perigo
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">Estas ações são irreversíveis. Proceda com cuidado.</p>
+        <button type="button" class="btn btn-outline-danger btn-sm"
+                onclick="if(confirm('Tem certeza? Esta ação não pode ser desfeita.')) alert('Funcionalidade em desenvolvimento.')">
+          <i class="fas fa-trash me-1"></i>Excluir minha conta
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</th:block>
+</body>
+</html>

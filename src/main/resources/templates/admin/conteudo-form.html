@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: layout(${conteudo.id == null ? 'Novo Conteúdo' : 'Editar Conteúdo'}, ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1>
+      <i class="fas fa-book-open text-success me-2"></i>
+      <span th:text="${conteudo.id == null ? 'Novo Conteúdo Educativo' : 'Editar Conteúdo'}">Conteúdo</span>
+    </h1>
+  </div>
+  <a th:href="@{/admin/conteudos}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left me-1"></i>Voltar
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-edit me-2"></i>Conteúdo</div>
+      <div class="card-body">
+        <form th:action="${conteudo.id == null ? '/admin/conteudos' : '/admin/conteudos/' + conteudo.id}"
+              method="post" class="form-loading">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+          <div class="mb-3">
+            <label class="form-label">Título <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="titulo"
+                   th:value="${conteudo.titulo}" required maxlength="200"
+                   placeholder="Ex: A Crise Hídrica Global">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descrição/subtítulo <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="descricao"
+                   th:value="${conteudo.descricao}" required maxlength="300"
+                   placeholder="Um resumo atrativo do conteúdo">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Conteúdo completo <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="conteudo" rows="12"
+                      required maxlength="5000"
+                      placeholder="Escreva o conteúdo completo aqui..."
+                      th:text="${conteudo.conteudo}"></textarea>
+            <small class="text-muted">Você pode usar quebras de linha para criar parágrafos</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">URL do Vídeo (YouTube)</label>
+            <div class="input-group">
+              <span class="input-group-text text-danger"><i class="fab fa-youtube"></i></span>
+              <input type="url" class="form-control" name="videoUrl"
+                     th:value="${conteudo.videoUrl}"
+                     placeholder="https://www.youtube.com/watch?v=..."
+                     id="videoUrl" oninput="updateVideoPreview()">
+            </div>
+          </div>
+
+          <!-- Video preview -->
+          <div id="videoPreview" style="display:none;" class="mb-3">
+            <div class="ratio ratio-16x9 rounded overflow-hidden">
+              <iframe id="videoIframe" src="" allowfullscreen></iframe>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Nível</label>
+              <select class="form-select" name="nivel">
+                <option th:each="n : ${niveis}"
+                        th:value="${n.name()}"
+                        th:text="${n.name() == 'BASICO' ? 'Básico' : (n.name() == 'INTERMEDIARIO' ? 'Intermediário' : 'Avançado')}"
+                        th:selected="${conteudo.nivel != null and conteudo.nivel.name() == n.name()}">
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tempo estimado de leitura (minutos)</label>
+              <div class="input-group">
+                <input type="number" class="form-control" name="tempoLeitura"
+                       th:value="${conteudo.tempoLeitura != null ? conteudo.tempoLeitura : 5}"
+                       min="1" max="60">
+                <span class="input-group-text">min</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a th:href="@{/admin/conteudos}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-success">
+              <i class="fas fa-save me-1"></i>
+              <span th:text="${conteudo.id == null ? 'Criar Conteúdo' : 'Salvar Alterações'}">Salvar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-info-circle me-2 text-info"></i>Orientações</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item border-0">
+            <small><i class="fas fa-check text-success me-2"></i><strong>Básico:</strong> Conceitos simples, sem pré-requisitos</small>
+          </div>
+          <div class="list-group-item border-0">
+            <small><i class="fas fa-check text-warning me-2"></i><strong>Intermediário:</strong> Aprofundamento técnico</small>
+          </div>
+          <div class="list-group-item border-0">
+            <small><i class="fas fa-check text-danger me-2"></i><strong>Avançado:</strong> Conteúdo técnico especializado</small>
+          </div>
+          <div class="list-group-item border-0">
+            <small><i class="fab fa-youtube text-danger me-2"></i>Vídeos do YouTube são incorporados automaticamente</small>
+          </div>
+          <div class="list-group-item border-0">
+            <small><i class="fas fa-paragraph text-muted me-2"></i>Use linhas em branco para separar parágrafos</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateVideoPreview() {
+  const url = document.getElementById('videoUrl').value;
+  const preview = document.getElementById('videoPreview');
+  const iframe  = document.getElementById('videoIframe');
+  if (!url) { preview.style.display = 'none'; return; }
+
+  let embedUrl = null;
+  if (url.includes('youtube.com/watch?v=')) {
+    const id = url.split('v=')[1].split('&')[0];
+    embedUrl = 'https://www.youtube.com/embed/' + id;
+  } else if (url.includes('youtu.be/')) {
+    const id = url.split('youtu.be/')[1].split('?')[0];
+    embedUrl = 'https://www.youtube.com/embed/' + id;
+  }
+  if (embedUrl) {
+    iframe.src = embedUrl;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+// Run on load for edit mode
+window.addEventListener('load', updateVideoPreview);
+</script>
+
+</th:block>
+</body>
+</html>

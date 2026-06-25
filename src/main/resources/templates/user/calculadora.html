@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Calculadora de Irrigação', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-calculator text-primary me-2"></i>Calculadora de Irrigação</h1>
+    <p>Calcule o consumo de água da sua horta baseado em dados científicos de evapotranspiração</p>
+  </div>
+  <div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>
+    <strong>Método Científico:</strong> Cálculos baseados em estudos FAO (Allen et al. 1998) e EMBRAPA
+  </div>
+</div>
+
+<div class="row g-3 g-lg-4">
+  <!-- FORM -->
+  <div class="col-lg-6">
+    <!-- DADOS DA HORTA -->
+    <div class="calc-section">
+      <h5><i class="fas fa-ruler"></i> Dados da Horta</h5>
+      <div class="mb-3">
+        <label class="form-label">Área em metros quadrados (m²)</label>
+        <input type="number" class="form-control" id="areaMetrosQuadrados" value="25" min="0.5" step="0.5">
+        <small class="text-muted">Ex: 5m × 5m = 25 m²</small>
+      </div>
+    </div>
+
+    <!-- TIPO DE CULTIVO -->
+    <div class="calc-section">
+      <h5><i class="fas fa-leaf"></i> Tipo de Cultivo</h5>
+      <select class="form-select" id="tipoCultivo">
+        <option value="">-- Selecione o cultivo --</option>
+        <optgroup label="HORTALIÇAS">
+          <option value="ALFACE">Alface (Kc=0.7)</option>
+          <option value="TOMATE">Tomate (Kc=0.95)</option>
+          <option value="MELANCIA">Melancia (Kc=0.8)</option>
+          <option value="CENOURA">Cenoura (Kc=0.7)</option>
+          <option value="ABOBORA">Abóbora (Kc=0.8)</option>
+          <option value="BROCOLIS">Brócolis (Kc=0.78)</option>
+          <option value="REPOLHO" selected>Repolho (Kc=0.7)</option>
+          <option value="BATATA">Batata (Kc=0.75)</option>
+          <option value="CEBOLA">Cebola (Kc=0.6)</option>
+          <option value="PIMENTAO">Pimentão (Kc=0.9)</option>
+        </optgroup>
+        <optgroup label="FRUTAS">
+          <option value="MELAO">Melão (Kc=0.9)</option>
+          <option value="BANANA">Banana (Kc=1.0)</option>
+          <option value="LARANJA">Laranja (Kc=0.8)</option>
+          <option value="LIMAO">Limão (Kc=0.8)</option>
+          <option value="MORANGO">Morango (Kc=0.8)</option>
+          <option value="UVA">Uva (Kc=0.75)</option>
+        </optgroup>
+        <optgroup label="GRÃOS">
+          <option value="FEIJAO">Feijão (Kc=0.9)</option>
+          <option value="MILHO">Milho (Kc=0.9)</option>
+          <option value="ARROZ">Arroz (Kc=1.1)</option>
+          <option value="SOJA">Soja (Kc=0.85)</option>
+        </optgroup>
+        <optgroup label="TEMPEROS E ERVAS">
+          <option value="HORTELÃ">Hortelã (Kc=0.8)</option>
+          <option value="COENTRO">Coentro (Kc=0.7)</option>
+          <option value="SALSA">Salsa (Kc=0.7)</option>
+          <option value="MANJERICAO">Manjericão (Kc=0.75)</option>
+          <option value="ALECRIM">Alecrim (Kc=0.65)</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- SISTEMA DE IRRIGAÇÃO -->
+    <div class="calc-section">
+      <h5><i class="fas fa-water"></i> Sistema de Irrigação</h5>
+      <select class="form-select" id="sistemaIrrigacao">
+        <option value="">-- Selecione o sistema --</option>
+        <option value="GOTEJAMENTO" selected>Gotejamento (90% eficiência) - MAIS EFICIENTE</option>
+        <option value="MICROASPERSAO">Microaspersão (82% eficiência)</option>
+        <option value="ASPERSAO">Aspersão Convencional (70% eficiência)</option>
+        <option value="SUPERFICIES">Irrigação por Superfície (55% eficiência)</option>
+        <option value="MANGUEIRA">Mangueira Manual (50% eficiência) - MENOS EFICIENTE</option>
+      </select>
+      <small class="text-muted d-block mt-2">A eficiência determina quanto de água realmente chega à planta</small>
+    </div>
+
+    <!-- CLIMA -->
+    <div class="calc-section">
+      <h5><i class="fas fa-cloud"></i> Condição Climática</h5>
+      <select class="form-select" id="climaRegiao">
+        <option value="">-- Selecione o clima --</option>
+        <option value="FRIO">Frio (Sul - 15-18°C, ET₀=2.5mm/dia)</option>
+        <option value="TEMPERADO" selected>Temperado (Sudeste - 18-22°C, ET₀=4.5mm/dia)</option>
+        <option value="TROPICAL">Tropical (Nordeste - 22-28°C, ET₀=6.0mm/dia)</option>
+        <option value="SEMIARIDO">Semiárido (Caatinga - 25-30°C, ET₀=8.0mm/dia)</option>
+      </select>
+      <small class="text-muted d-block mt-2">ET₀ = Evapotranspiração de referência (quanto a água evapora)</small>
+    </div>
+
+    <button class="btn btn-primary btn-lg w-100" onclick="calcular()" id="btnCalc">
+      <i class="fas fa-calculator me-2"></i>Calcular Consumo
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="col-lg-6">
+    <div id="resultArea" style="display:none;">
+      <!-- DADOS INFORMADOS -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="fas fa-check-circle text-success me-2"></i>Dados Informados</div>
+        <div class="card-body">
+          <div class="row g-2 text-sm">
+            <div class="col-6"><strong>Área:</strong> <span id="resArea">0</span> m²</div>
+            <div class="col-6"><strong>Cultivo:</strong> <span id="resCultivo">-</span></div>
+            <div class="col-6"><strong>Sistema:</strong> <span id="resSistema">-</span></div>
+            <div class="col-6"><strong>Eficiência:</strong> <span id="resEficiencia">-</span></div>
+            <div class="col-12"><strong>Clima:</strong> <span id="resClima">-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSUMO ESTIMADO -->
+      <div class="row g-3 mb-4">
+        <div class="col-4">
+          <div class="result-card water-gradient">
+            <div class="result-value" id="resDiario">0</div>
+            <div class="result-unit">litros</div>
+            <div class="result-label">Por dia</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="result-card" style="background:linear-gradient(135deg,#059669,#0d9488);">
+            <div class="result-value" id="resSemanal">0</div>
+            <div class="result-unit">litros</div>
+            <div class="result-label">Por semana</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="result-card" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);">
+            <div class="result-value" id="resMensal">0</div>
+            <div class="result-unit">litros</div>
+            <div class="result-label">Por mês</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARAÇÃO DE SISTEMAS -->
+      <div class="card">
+        <div class="card-header"><i class="fas fa-chart-bar text-info me-2"></i>Comparação de Sistemas</div>
+        <div class="card-body p-0">
+          <div id="sistemasList" class="list-group list-group-flush"></div>
+        </div>
+      </div>
+
+      <!-- RECOMENDAÇÕES -->
+      <div class="card mt-3">
+        <div class="card-header"><i class="fas fa-lightbulb text-warning me-2"></i>Recomendações de Economia</div>
+        <div class="card-body" id="recomendacoesList"></div>
+      </div>
+    </div>
+
+    <!-- Placeholder -->
+    <div id="placeholder" class="text-center py-5">
+      <div style="font-size:5rem;color:var(--gray-300);"><i class="fas fa-calculator"></i></div>
+      <p class="text-muted mt-3">Preencha os dados e clique em <strong>Calcular</strong></p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Lê o token CSRF das meta tags injetadas pelo Thymeleaf
+function getCsrfToken() {
+  return document.querySelector('meta[name="_csrf"]')?.content || '';
+}
+function getCsrfHeader() {
+  return document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+}
+
+async function calcular() {
+  const area = document.getElementById('areaMetrosQuadrados').value;
+  const cultivo = document.getElementById('tipoCultivo').value;
+  const sistema = document.getElementById('sistemaIrrigacao').value;
+  const clima = document.getElementById('climaRegiao').value;
+
+  if (!area || !cultivo || !sistema || !clima) {
+    alert('⚠️ Preencha todos os campos antes de calcular!');
+    return;
+  }
+
+  const btn = document.getElementById('btnCalc');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner me-2"></span>Calculando...';
+
+  const params = new URLSearchParams({
+    areaMetrosQuadrados: area,
+    tipoCultivo: cultivo,
+    sistemaIrrigacao: sistema,
+    climaRegiao: clima
+  });
+
+  try {
+    const csrfHeader = getCsrfHeader();
+    const csrfToken = getCsrfToken();
+
+    const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    if (csrfToken) headers[csrfHeader] = csrfToken;
+
+    const res = await fetch('/calculadora/calcular', {
+      method: 'POST',
+      headers: headers,
+      body: params
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Servidor retornou ${res.status}: ${text.substring(0, 200)}`);
+    }
+
+    const data = await res.json();
+
+    if (data.erro) {
+      alert('❌ ' + data.erro);
+      return;
+    }
+
+    // Preenche dados informados
+    document.getElementById('resArea').textContent = area;
+    document.getElementById('resCultivo').textContent = data.cultivo || '-';
+    document.getElementById('resSistema').textContent = data.sistema || '-';
+    document.getElementById('resEficiencia').textContent = data.eficiencia || '-';
+    document.getElementById('resClima').textContent = (data.clima || '-') + ' (' + (data.et0 || '') + ')';
+
+    // Preenche consumo — backend retorna string "35.0 L/dia", extrai número
+    document.getElementById('resDiario').textContent = formatNumber(extrairNumero(data.consumoDiario));
+    document.getElementById('resSemanal').textContent = formatNumber(extrairNumero(data.consumoSemanal));
+    document.getElementById('resMensal').textContent = formatNumber(extrairNumero(data.consumoMensal));
+
+    // Preenche comparação de sistemas
+    const sistemas = data.comparativoSistemas || {};
+    let htmlSistemas = '';
+
+    if (Object.keys(sistemas).length > 0) {
+        for (const [key, valor] of Object.entries(sistemas)) {
+            const isCurrent = key === sistema;
+            const bgClass = isCurrent ? 'bg-success bg-opacity-10 border-success' : '';
+
+            htmlSistemas += `
+            <div class="list-group-item ${bgClass}">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <strong>${valor.sistema}</strong>
+                  <div class="small text-muted">${valor.eficiencia}</div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold">${formatNumber(extrairNumero(valor.consumoDiario))} L/dia</div>
+                  <div class="small text-muted">${formatNumber(extrairNumero(valor.consumoMensal))} L/mês</div>
+                </div>
+              </div>
+            </div>
+            `;
+        }
+    }
+    document.getElementById('sistemasList').innerHTML = htmlSistemas;
+
+    // Recomendações
+    const recomendacoes = gerarRecomendacoes(data, sistemas);
+    document.getElementById('recomendacoesList').innerHTML = recomendacoes.map(r =>
+      `<div class="d-flex gap-2 mb-2"><i class="fas fa-check-circle text-success mt-1"></i><span class="small">${r}</span></div>`
+    ).join('');
+
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('resultArea').style.display = 'block';
+  } catch(e) {
+    alert('❌ Erro ao calcular. Tente novamente.\n' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-calculator me-2"></i>Calcular Consumo';
+  }
+}
+
+// Extrai o número de uma string que pode ser "35.0 L/dia" ou já um número
+function extrairNumero(valor) {
+  if (valor === null || valor === undefined) return 0;
+  if (typeof valor === 'number') return valor;
+  return parseFloat(String(valor).replace(/[^\d.]/g, '')) || 0;
+}
+
+function formatNumber(n) {
+  if (typeof n === 'string') n = parseFloat(n);
+  if (isNaN(n)) return '0';
+  return n.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+}
+
+function gerarRecomendacoes(data, sistemas) {
+  const recomendacoes = [];
+  
+  try {
+    if (!data || !data.consumoDiario) return recomendacoes;
+
+    const consumoDiarioNum = extrairNumero(data.consumoDiario);
+    const sistemaAtual = document.getElementById('sistemaIrrigacao').value;
+
+    if (isNaN(consumoDiarioNum) || consumoDiarioNum === 0) return recomendacoes;
+
+    let sistemaOtimo = null;
+    let maiorEconomia = 0;
+
+    if (sistemas && typeof sistemas === 'object') {
+      for (const [key, valor] of Object.entries(sistemas)) {
+        if (key === sistemaAtual) continue; // Pula o sistema atual
+        if (valor && valor.consumoDiario !== undefined) {
+          const consumo = extrairNumero(valor.consumoDiario);
+          const economia = consumoDiarioNum - consumo;
+          if (economia > maiorEconomia) {
+            maiorEconomia = economia;
+            sistemaOtimo = valor;
+          }
+        }
+      }
+    }
+
+    if (maiorEconomia > 0 && sistemaOtimo) {
+      const percentual = ((maiorEconomia / consumoDiarioNum) * 100).toFixed(1);
+      const nomeSistema = sistemaOtimo.sistema ? sistemaOtimo.sistema.split(' -')[0] : 'Outro sistema';
+      recomendacoes.push(`<strong>Migrar para ${nomeSistema}</strong> economizaria <strong>${formatNumber(maiorEconomia)} L/dia</strong> (${percentual}% de economia) ou <strong>${formatNumber(maiorEconomia * 30)} L/mês</strong>`);
+    }
+  } catch(err) {
+    console.error('Erro ao gerar recomendações:', err);
+  }
+
+  recomendacoes.push('☀️ Irrigue entre <strong>4-6h da manhã ou 17-19h</strong> para reduzir evaporação em até 50%');
+  recomendacoes.push('💧 Use <strong>cobertura morta (mulch)</strong> ao redor das plantas para reter umidade do solo');
+  recomendacoes.push('🔧 Mantenha o sistema limpo e sem vazamentos - um gotejador entupido reduz eficiência em 30%');
+  recomendacoes.push('📊 Monitore a umidade do solo antes de irrigar - regue quando os primeiros 5cm estiverem secos');
+  recomendacoes.push('🌧️ Em dias de chuva, <strong>reduza ou interrompa a irrigação</strong> para economizar água');
+  recomendacoes.push('📱 Considere instalar um <strong>sensor de umidade</strong> para automatização inteligente da irrigação');
+
+  return recomendacoes;
+}
+</script>
+</th:block>
+</body>
+</html>

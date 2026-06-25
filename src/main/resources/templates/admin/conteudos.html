@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: layout('Conteúdos', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-book-open text-success me-2"></i>Gerenciar Conteúdos</h1>
+    <p th:text="${totalElements} + ' conteúdos cadastrados'">0 conteúdos</p>
+  </div>
+  <a th:href="@{/admin/conteudos/novo}" class="btn btn-success">
+    <i class="fas fa-plus me-1"></i>Novo Conteúdo
+  </a>
+</div>
+
+<div class="table-container">
+  <div th:if="${#lists.isEmpty(conteudos)}" class="empty-state py-4">
+    <i class="fas fa-book-open"></i>
+    <h5>Nenhum conteúdo cadastrado</h5>
+    <a th:href="@{/admin/conteudos/novo}" class="btn btn-success mt-2">
+      <i class="fas fa-plus me-1"></i>Criar primeiro conteúdo
+    </a>
+  </div>
+
+  <table class="table" th:unless="${#lists.isEmpty(conteudos)}">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Conteúdo</th>
+        <th>Nível</th>
+        <th>Leitura</th>
+        <th>Vídeo</th>
+        <th>Status</th>
+        <th>Data</th>
+        <th class="text-center">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="c : ${conteudos}">
+        <td class="text-muted small" th:text="${c.id}">1</td>
+        <td>
+          <div class="fw-semibold small" th:text="${c.titulo}">Título</div>
+          <div class="text-muted" style="font-size:.72rem;"
+               th:text="${#strings.abbreviate(c.descricao, 70)}">Desc</div>
+        </td>
+        <td>
+          <span class="badge"
+                th:classappend="${'bg-' + c.nivelBadgeColor}"
+                th:text="${c.nivelLabel}">Básico</span>
+        </td>
+        <td class="small text-muted">
+          <i class="far fa-clock me-1"></i>
+          <span th:text="${c.tempoLeitura}">5</span> min
+        </td>
+        <td>
+          <span th:if="${c.videoUrl != null and !c.videoUrl.isEmpty()}"
+                class="badge bg-danger-subtle text-danger">
+            <i class="fab fa-youtube me-1"></i>Sim
+          </span>
+          <span th:unless="${c.videoUrl != null and !c.videoUrl.isEmpty()}"
+                class="text-muted small">—</span>
+        </td>
+        <td>
+          <span class="badge" th:classappend="${c.ativo ? 'bg-success' : 'bg-secondary'}"
+                th:text="${c.ativo ? 'Ativo' : 'Inativo'}">Status</span>
+        </td>
+        <td class="small text-muted"
+            th:text="${c.createdAt != null ? #temporals.format(c.createdAt, 'dd/MM/yyyy') : 'N/A'}">Data</td>
+        <td class="text-center">
+          <div class="d-flex gap-1 justify-content-center">
+            <a th:href="@{/admin/conteudos/{id}/editar(id=${c.id})}"
+               class="btn btn-sm btn-outline-primary" title="Editar">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form th:action="@{/admin/conteudos/{id}/deletar(id=${c.id})}" method="post"
+                  onsubmit="return confirm('Excluir este conteúdo permanentemente?')">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+<nav th:if="${totalPages > 1}" class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+      <a class="page-link" th:href="@{/admin/conteudos(page=${currentPage - 1})}">
+        <i class="fas fa-chevron-left"></i>
+      </a>
+    </li>
+    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+        th:classappend="${i == currentPage ? 'active' : ''}">
+      <a class="page-link" th:href="@{/admin/conteudos(page=${i})}" th:text="${i + 1}">1</a>
+    </li>
+    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages ? 'disabled' : ''}">
+      <a class="page-link" th:href="@{/admin/conteudos(page=${currentPage + 1})}">
+        <i class="fas fa-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+</th:block>
+</body>
+</html>

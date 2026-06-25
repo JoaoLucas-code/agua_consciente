@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Comunidade', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-comments text-primary me-2"></i>Comunidade</h1>
+    <p>Troque experiências, dicas e ideias com outros membros</p>
+  </div>
+  <div class="d-flex gap-2">
+    <span class="badge bg-success-subtle text-success fs-6">
+      <i class="fas fa-circle me-1" style="font-size:.5rem;"></i>Online
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Chat -->
+  <div class="col-lg-8">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-avatar" style="width:32px;height:32px;font-size:.65rem;">
+          <i class="fas fa-users" style="font-size:.7rem;"></i>
+        </div>
+        <div>
+          <div class="fw-bold">Chat da Comunidade</div>
+          <div style="font-size:.72rem;color:var(--gray-600);">Mensagens públicas — seja respeitoso!</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div th:if="${#lists.isEmpty(mensagens)}" class="empty-state py-4">
+          <i class="fas fa-comments"></i>
+          <p class="mt-2 mb-0">Seja o primeiro a enviar uma mensagem!</p>
+        </div>
+
+        <div th:each="msg : ${mensagens}"
+             th:classappend="${msg.user.email == #authentication.name ? ' own' : ''}"
+             class="chat-message fade-in">
+          <div class="chat-avatar" th:text="${msg.user.initials}">U</div>
+          <div>
+            <div class="chat-bubble">
+              <div th:unless="${msg.user.email == #authentication.name}"
+                   class="fw-semibold mb-1"
+                   style="font-size:.72rem;opacity:.8;"
+                   th:text="${msg.user.nomeAbreviado}">User</div>
+              <div th:text="${msg.conteudo}">Mensagem</div>
+            </div>
+            <div class="chat-meta">
+              <span th:text="${#temporals.format(msg.createdAt, 'dd/MM HH:mm')}">00:00</span>
+              &nbsp;·&nbsp;
+              <form th:unless="${msg.user.email == #authentication.name}"
+                    th:action="@{/comunidade/{id}/denunciar(id=${msg.id})}"
+                    method="post" class="d-inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-link p-0 text-muted"
+                        style="font-size:.72rem;vertical-align:baseline;"
+                        title="Denunciar">
+                  <i class="fas fa-flag me-1"></i>Denunciar
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <form th:action="@{/comunidade/mensagem}" method="post"
+              class="d-flex gap-2 w-100 form-loading">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <textarea class="form-control" name="conteudo" placeholder="Escreva sua mensagem..."
+                    rows="1" maxlength="500" required
+                    style="resize:none;height:44px;"
+                    onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.submit();}"></textarea>
+          <button type="submit" class="btn btn-primary flex-shrink-0">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar info -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fas fa-info-circle me-2 text-info"></i>Regras da Comunidade</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item border-0">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>Seja respeitoso com todos os membros</small>
+          </div>
+          <div class="list-group-item border-0">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>Compartilhe dicas e experiências relacionadas à água</small>
+          </div>
+          <div class="list-group-item border-0">
+            <i class="fas fa-times-circle text-danger me-2"></i>
+            <small>Não envie spam ou conteúdo ofensivo</small>
+          </div>
+          <div class="list-group-item border-0">
+            <i class="fas fa-times-circle text-danger me-2"></i>
+            <small>Não divulgue dados pessoais de terceiros</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="fas fa-lightbulb text-warning me-2"></i>Dica do Dia</div>
+      <div class="card-body">
+        <p class="mb-0 small" style="line-height:1.7;">
+          💧 <strong>Você sabia?</strong> Um banho de 5 minutos consome cerca de 45 litros.
+          Reduzir 3 minutos por dia economiza mais de <strong>16.000 litros por ano</strong>!
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</th:block>
+</body>
+</html>

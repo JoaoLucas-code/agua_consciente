@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Dicas', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-lightbulb text-warning me-2"></i>Dicas de Economia</h1>
+    <p>Práticas simples que fazem grande diferença no consumo de água</p>
+  </div>
+  <span class="badge bg-primary fs-6" th:text="${totalElements} + ' dicas'">0 dicas</span>
+</div>
+
+<!-- Search -->
+<form th:action="@{/dicas}" method="get" class="mb-4">
+  <div class="input-group search-bar" style="max-width:480px;">
+    <input type="text" class="form-control" name="busca" placeholder="Buscar dicas..."
+           th:value="${busca}">
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-search"></i>
+    </button>
+    <a th:href="@{/dicas}" class="btn btn-outline-secondary" th:if="${busca != null and !busca.isEmpty()}">
+      <i class="fas fa-times"></i>
+    </a>
+  </div>
+</form>
+
+<!-- Empty state -->
+<div th:if="${#lists.isEmpty(dicas)}" class="empty-state">
+  <i class="fas fa-lightbulb"></i>
+  <h5>Nenhuma dica encontrada</h5>
+  <p class="text-muted">
+    <span th:if="${busca != null}">Tente buscar por outro termo.</span>
+    <span th:unless="${busca != null}">Nenhuma dica cadastrada ainda.</span>
+  </p>
+  <a th:href="@{/dicas}" class="btn btn-outline-primary mt-2" th:if="${busca != null}">
+    <i class="fas fa-list me-1"></i>Ver todas as dicas
+  </a>
+</div>
+
+<!-- Grid -->
+<div class="row g-3" th:unless="${#lists.isEmpty(dicas)}">
+  <div class="col-sm-6 col-lg-4 fade-in" th:each="dica : ${dicas}">
+    <div class="dica-card card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div class="dica-icon flex-shrink-0">
+            <i class="fas" th:classappend="${dica.iconeCss}"></i>
+          </div>
+          <div class="flex-grow-1">
+            <span class="badge mb-1"
+                  th:classappend="${'bg-' + dica.corBadge + '-subtle text-' + dica.corBadge}"
+                  th:text="${dica.categoriaLabel}">Cat</span>
+            <h5 class="fw-bold mb-0 lh-sm" th:text="${dica.titulo}">Título</h5>
+          </div>
+        </div>
+        <p class="text-muted mb-3" th:text="${dica.descricao}">Descrição</p>
+        <p class="small mb-0" style="color:#444;line-height:1.6;" th:text="${dica.conteudo}">Conteúdo</p>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">
+          <i class="fas fa-heart text-danger me-1"></i>
+          <span th:text="${dica.curtidas}">0</span> curtidas
+        </small>
+        <button class="btn btn-sm btn-outline-danger" onclick="this.innerHTML='<i class=fas fa-heart></i> Curtido';this.disabled=true;">
+          <i class="fas fa-heart me-1"></i>Curtir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pagination -->
+<nav th:if="${totalPages > 1}" class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    <li class="page-item" th:classappend="${!hasPrev ? 'disabled' : ''}">
+      <a class="page-link" th:href="@{/dicas(page=${currentPage - 1}, busca=${busca})}">
+        <i class="fas fa-chevron-left"></i>
+      </a>
+    </li>
+    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+        th:classappend="${i == currentPage ? 'active' : ''}">
+      <a class="page-link" th:href="@{/dicas(page=${i}, busca=${busca})}" th:text="${i + 1}">1</a>
+    </li>
+    <li class="page-item" th:classappend="${!hasNext ? 'disabled' : ''}">
+      <a class="page-link" th:href="@{/dicas(page=${currentPage + 1}, busca=${busca})}">
+        <i class="fas fa-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+</th:block>
+</body>
+</html>

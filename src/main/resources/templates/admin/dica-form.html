@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: layout(${dica.id == null ? 'Nova Dica' : 'Editar Dica'}, ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<div class="page-header">
+  <div>
+    <h1>
+      <i class="fas fa-lightbulb text-warning me-2"></i>
+      <span th:text="${dica.id == null ? 'Nova Dica' : 'Editar Dica'}">Dica</span>
+    </h1>
+    <p th:text="${dica.id == null ? 'Preencha os campos para criar uma nova dica' : 'Atualize as informações da dica'}">...</p>
+  </div>
+  <a th:href="@{/admin/dicas}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left me-1"></i>Voltar
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-edit me-2"></i>Conteúdo da Dica
+      </div>
+      <div class="card-body">
+        <form th:action="${dica.id == null ? '/admin/dicas' : '/admin/dicas/' + dica.id}"
+              method="post" class="form-loading" id="dicaForm">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+          <div class="mb-3">
+            <label class="form-label">Título <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="titulo"
+                   th:value="${dica.titulo}" required maxlength="150"
+                   placeholder="Ex: Mantenha o solo úmido, não encharcado.">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descrição curta <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="descricao"
+                   th:value="${dica.descricao}" required maxlength="200"
+                   placeholder="Frase de impacto resumindo a dica">
+            <small class="text-muted">Será exibida nos cards de listagem</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Conteúdo completo <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="conteudo" rows="8"
+                      required maxlength="2000"
+                      placeholder="Explique a dica com detalhes, benefícios e como aplicá-la..."
+                      th:text="${dica.conteudo}"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">URL da imagem</label>
+            <input type="url" class="form-control" name="imagem"
+                   th:value="${dica.imagem}"
+                   placeholder="https://exemplo.com/imagem.jpg">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Categoria <span class="text-danger">*</span></label>
+            <select class="form-select" name="categoria" required>
+              <option value="">Selecione uma categoria</option>
+              <option value="Sistemas de Irrigação" th:selected="${dica.categoria?.name() == 'SISTEMAS_IRRIGACAO'}">Sistemas de Irrigação</option>
+              <option value="Eficiência de Água" th:selected="${dica.categoria?.name() == 'EFICIENCIA_AGUA'}">Eficiência de Água</option>
+              <option value="Horta e Cultivos" th:selected="${dica.categoria?.name() == 'HORTA_CULTIVOS'}">Horta e Cultivos</option>
+              <option value="Sensores e Automação" th:selected="${dica.categoria?.name() == 'SENSORES_AUTOMACAO'}">Sensores e Automação</option>
+              <option value="Captação e Reuso de Água" th:selected="${dica.categoria?.name() == 'CAPTACAO_REUSO'}">Captação e Reuso de Água</option>
+              <option value="Manutenção" th:selected="${dica.categoria?.name() == 'MANUTENCAO'}">Manutenção</option>
+              <option value="Clima e Região" th:selected="${dica.categoria?.name() == 'CLIMA_REGIAO'}">Clima e Região</option>
+              <option value="Práticas Sustentáveis" th:selected="${dica.categoria?.name() == 'PRATICAS_SUSTENTAVEIS'}">Práticas Sustentáveis</option>
+            </select>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a th:href="@{/admin/dicas}" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-1"></i>
+              <span th:text="${dica.id == null ? 'Criar Dica' : 'Salvar Alterações'}">Salvar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fas fa-palette me-2"></i>Ícone</div>
+      <div class="card-body">
+        <label class="form-label fw-bold mb-3">Selecione um Ícone:</label>
+        <div class="icon-grid" id="iconGrid">
+          <button type="button" class="icon-option" data-icon="LIGHTBULB" title="Ideia">
+            <i class="fas fa-lightbulb"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="DROPLET" title="Água">
+            <i class="fas fa-droplet"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="LEAF" title="Natureza">
+            <i class="fas fa-leaf"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="HEART" title="Coração">
+            <i class="fas fa-heart"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="STAR" title="Estrela">
+            <i class="fas fa-star"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="THUMBS_UP" title="Positivo">
+            <i class="fas fa-thumbs-up"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="CHECK" title="OK">
+            <i class="fas fa-check"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="CIRCLE_CHECK" title="Verificado">
+            <i class="fas fa-circle-check"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="INFO" title="Info">
+            <i class="fas fa-info"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="TRIANGLE_EXCLAMATION" title="Aviso">
+            <i class="fas fa-triangle-exclamation"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="WATER" title="Água">
+            <i class="fas fa-water"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="TREE" title="Árvore">
+            <i class="fas fa-tree"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="FLOWER" title="Flor">
+            <i class="fas fa-flower"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="SEEDLING" title="Planta">
+            <i class="fas fa-seedling"></i>
+          </button>
+          <button type="button" class="icon-option" data-icon="WRENCH" title="Reparo">
+            <i class="fas fa-wrench"></i>
+          </button>
+        </div>
+        <input type="hidden" name="icone" id="iconeInput" th:value="${dica.icone}">
+        <small class="text-muted d-block mt-2">Selecionado: <strong id="iconeNome">Ideia</strong></small>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fas fa-palette me-2"></i>Cor</div>
+      <div class="card-body">
+        <label class="form-label fw-bold mb-3">Selecione uma Cor:</label>
+        <div class="color-grid">
+          <button type="button" class="color-option" data-color="PRIMARY" style="background: #0d6efd;">
+            <i class="fas fa-check text-white"></i>
+          </button>
+          <button type="button" class="color-option" data-color="SUCCESS" style="background: #198754;">
+            <i class="fas fa-check text-white"></i>
+          </button>
+          <button type="button" class="color-option" data-color="WARNING" style="background: #ffc107;">
+            <i class="fas fa-check text-dark"></i>
+          </button>
+          <button type="button" class="color-option" data-color="DANGER" style="background: #dc3545;">
+            <i class="fas fa-check text-white"></i>
+          </button>
+          <button type="button" class="color-option" data-color="INFO" style="background: #0dcaf0;">
+            <i class="fas fa-check text-dark"></i>
+          </button>
+          <button type="button" class="color-option" data-color="SECONDARY" style="background: #6c757d;">
+            <i class="fas fa-check text-white"></i>
+          </button>
+          <button type="button" class="color-option" data-color="DARK" style="background: #212529;">
+            <i class="fas fa-check text-white"></i>
+          </button>
+        </div>
+        <input type="hidden" name="corBadge" id="corInput" th:value="${dica.corBadge}">
+        <small class="text-muted d-block mt-2">Selecionada: <strong id="corNome">Azul</strong></small>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-light"><i class="fas fa-eye me-2"></i>Preview</div>
+      <div class="card-body text-center">
+        <div id="previewIcon" style="font-size: 2.5rem; margin-bottom: 1rem;">
+          <i class="fas fa-lightbulb text-primary"></i>
+        </div>
+        <span class="badge bg-primary" id="previewBadge">Preview</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .icon-option {
+    padding: 0.75rem;
+    border: 2px solid #dee2e6;
+    background: white;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-size: 1.25rem;
+    transition: all 0.2s;
+    color: #6c757d;
+  }
+
+  .icon-option:hover {
+    border-color: #0d6efd;
+    background: #e7f1ff;
+    color: #0d6efd;
+  }
+
+  .icon-option.active {
+    border-color: #0d6efd;
+    background: #0d6efd;
+    color: white;
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .color-option {
+    padding: 0.75rem;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .color-option:hover {
+    transform: scale(1.1);
+  }
+
+  .color-option.active {
+    border-color: white;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.2);
+  }
+</style>
+
+<script>
+  const iconMap = {
+    'LIGHTBULB': { css: 'fa-lightbulb', nome: 'Ideia' },
+    'DROPLET': { css: 'fa-droplet', nome: 'Água' },
+    'LEAF': { css: 'fa-leaf', nome: 'Natureza' },
+    'HEART': { css: 'fa-heart', nome: 'Coração' },
+    'STAR': { css: 'fa-star', nome: 'Estrela' },
+    'THUMBS_UP': { css: 'fa-thumbs-up', nome: 'Positivo' },
+    'CHECK': { css: 'fa-check', nome: 'OK' },
+    'CIRCLE_CHECK': { css: 'fa-circle-check', nome: 'Verificado' },
+    'INFO': { css: 'fa-info', nome: 'Info' },
+    'TRIANGLE_EXCLAMATION': { css: 'fa-triangle-exclamation', nome: 'Aviso' },
+    'WATER': { css: 'fa-water', nome: 'Água' },
+    'TREE': { css: 'fa-tree', nome: 'Árvore' },
+    'FLOWER': { css: 'fa-flower', nome: 'Flor' },
+    'SEEDLING': { css: 'fa-seedling', nome: 'Planta' },
+    'WRENCH': { css: 'fa-wrench', nome: 'Reparo' }
+  };
+
+  const colorMap = {
+    'PRIMARY': { class: 'primary', nome: 'Azul' },
+    'SUCCESS': { class: 'success', nome: 'Verde' },
+    'WARNING': { class: 'warning', nome: 'Amarelo' },
+    'DANGER': { class: 'danger', nome: 'Vermelho' },
+    'INFO': { class: 'info', nome: 'Ciano' },
+    'SECONDARY': { class: 'secondary', nome: 'Cinza' },
+    'DARK': { class: 'dark', nome: 'Escuro' }
+  };
+
+  document.querySelectorAll('.icon-option').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('.icon-option').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const icone = btn.dataset.icon;
+      document.getElementById('iconeInput').value = icone;
+      document.getElementById('iconeNome').textContent = iconMap[icone].nome;
+      updatePreview();
+    });
+  });
+
+  document.querySelectorAll('.color-option').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('.color-option').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cor = btn.dataset.color;
+      document.getElementById('corInput').value = cor;
+      document.getElementById('corNome').textContent = colorMap[cor].nome;
+      updatePreview();
+    });
+  });
+
+  function updatePreview() {
+    const icone = document.getElementById('iconeInput').value || 'LIGHTBULB';
+    const cor = document.getElementById('corInput').value || 'PRIMARY';
+    const iconData = iconMap[icone];
+    const colorData = colorMap[cor];
+    
+    document.getElementById('previewIcon').innerHTML = `<i class="fas ${iconData.css} text-${colorData.class}"></i>`;
+    document.getElementById('previewBadge').className = `badge bg-${colorData.class}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const icone = document.getElementById('iconeInput').value || 'LIGHTBULB';
+    const cor = document.getElementById('corInput').value || 'PRIMARY';
+    document.querySelector(`[data-icon="${icone}"]`)?.classList.add('active');
+    document.querySelector(`[data-color="${cor}"]`)?.classList.add('active');
+    updatePreview();
+  });
+</script>
+
+</th:block>
+</body>
+</html>

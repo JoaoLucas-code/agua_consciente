@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Início', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<!-- Hero -->
+<div class="home-hero fade-in">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <h2>Olá, <span th:text="${user.nome.split(' ')[0]}">Usuário</span>! 👋</h2>
+      <p class="mb-3 opacity-75">
+        Bem-vindo à sua plataforma de consumo consciente de água. <br>
+        Explore dicas, conteúdos e nossa calculadora para economizar água hoje mesmo.
+      </p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a th:href="@{/calculadora}" class="btn btn-light text-primary fw-bold">
+          <i class="fas fa-calculator me-1"></i> Calcular meu consumo
+        </a>
+        <a th:href="@{/dicas}" class="btn btn-outline-light">
+          <i class="fas fa-lightbulb me-1"></i> Ver dicas
+        </a>
+      </div>
+    </div>
+    <div class="col-md-4 d-none d-md-flex justify-content-end">
+      <div style="font-size:7rem;opacity:.15;"><i class="fas fa-droplet"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-2 g-md-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-lightbulb"></i></div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="stat-value format-number" th:text="${totalDicas}">0</div>
+        <div class="stat-label">Dicas</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon teal"><i class="fas fa-tint"></i></div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="stat-value">150L</div>
+        <div class="stat-label">Meta/pessoa</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-trophy"></i></div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="stat-value format-number" th:text="${user.pontosEconomia}">0</div>
+        <div class="stat-label">Seus pontos</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-droplet"></i></div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="stat-value">Economize!</div>
+        <div class="stat-label">Água é vida</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Dicas -->
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-lightbulb text-warning me-2"></i>Dicas Recentes</span>
+        <a th:href="@{/dicas}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+      </div>
+      <div class="card-body">
+        <div th:if="${#lists.isEmpty(dicas)}" class="empty-state py-3">
+          <i class="fas fa-lightbulb"></i>
+          <p class="mt-2 mb-0">Nenhuma dica disponível ainda.</p>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4" th:each="dica : ${dicas}">
+            <div class="dica-card card h-100">
+              <div class="card-body">
+                <div class="dica-icon mb-3" th:classappend="${'bg-' + dica.corBadge + '-subtle'}">
+                  <i class="fas" th:classappend="${dica.iconeCss}"
+                     th:style="'color:var(--bs-' + dica.corBadge + ')'"></i>
+                </div>
+                <span class="badge mb-2"
+                      th:classappend="${'bg-' + dica.corBadge + '-subtle text-' + dica.corBadge}"
+                      th:text="${dica.categoriaLabel}">Geral</span>
+                <h6 class="fw-bold mb-1 text-truncate-2" th:text="${dica.titulo}">Título</h6>
+                <p class="text-muted small text-truncate-2 mb-0" th:text="${dica.descricao}">Desc</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comunidade -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-comments text-primary me-2"></i>Comunidade</span>
+        <a th:href="@{/comunidade}" class="btn btn-sm btn-outline-primary">Entrar</a>
+      </div>
+      <div class="card-body p-0">
+        <div th:if="${#lists.isEmpty(ultimasMensagens)}" class="empty-state py-3">
+          <i class="fas fa-comments"></i>
+          <p class="mt-2 mb-0 small">Seja o primeiro a participar!</p>
+        </div>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item border-0 py-2 px-3"
+               th:each="msg : ${ultimasMensagens}">
+            <div class="d-flex gap-2">
+              <div class="chat-avatar flex-shrink-0" style="width:28px;height:28px;font-size:.65rem;"
+                   th:text="${msg.user.initials}">U</div>
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold" style="font-size:.75rem;" th:text="${msg.user.nomeAbreviado}">User</div>
+                <div class="text-muted text-truncate-2" style="font-size:.8rem;" th:text="${msg.conteudo}">msg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a th:href="@{/comunidade}" class="btn btn-primary btn-sm w-100">
+          <i class="fas fa-paper-plane me-1"></i>Participar da conversa
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Conteúdos -->
+<div class="mt-4">
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="fas fa-book-open text-success me-2"></i>Conteúdo Educativo</span>
+      <a th:href="@{/conteudo}" class="btn btn-sm btn-outline-success">Ver tudo</a>
+    </div>
+    <div class="card-body">
+      <div th:if="${#lists.isEmpty(conteudos)}" class="empty-state py-2">
+        <i class="fas fa-book-open"></i>
+        <p class="mt-2 mb-0">Nenhum conteúdo disponível.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="c : ${conteudos}">
+          <div class="conteudo-card card h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge"
+                      th:classappend="${'bg-' + c.nivelBadgeColor}"
+                      th:text="${c.nivelLabel}">Básico</span>
+                <small class="text-muted">
+                  <i class="far fa-clock me-1"></i>
+                  <span th:text="${c.tempoLeitura}">5</span> min
+                </small>
+              </div>
+              <h6 class="fw-bold text-truncate-2 mb-2" th:text="${c.titulo}">Título</h6>
+              <p class="text-muted small text-truncate-2 mb-0" th:text="${c.descricao}">Desc</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+              <a th:href="@{/conteudo}" class="btn btn-sm btn-outline-success">
+                <i class="fas fa-book-reader me-1"></i>Ler mais
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(title, content)"
+      lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title th:text="${title + ' - Admin | Agua Consciente'}">Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== NAVBAR (Admin) ===== -->
+<nav class="navbar navbar-expand-lg fixed-top" style="background:linear-gradient(135deg,#1e293b,#0f172a);">
+  <div class="container-fluid">
+    <button class="btn btn-link text-white me-2 d-lg-none p-0" id="sidebarToggle" style="font-size:1.2rem;">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">
+      <span class="brand-icon" style="background:rgba(96,165,250,.2);">
+        <i class="fas fa-shield-halved text-info"></i>
+      </span>
+      <span>Admin <span class="text-info fw-normal fs-6">| Água Consciente</span></span>
+    </a>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <a th:href="@{/home}" class="text-white-50 small text-decoration-none d-none d-md-inline">
+        <i class="fas fa-arrow-left me-1"></i>Ver site
+      </a>
+      <div class="dropdown">
+        <button class="btn btn-link text-white dropdown-toggle d-flex align-items-center gap-2 text-decoration-none"
+                type="button" data-bs-toggle="dropdown" style="font-size:.875rem;">
+          <div class="avatar-badge" style="background:rgba(96,165,250,.25);border-color:rgba(96,165,250,.4);"
+               th:text="${admin != null ? admin.initials : 'A'}">A</div>
+          <span class="d-none d-sm-inline" th:text="${admin != null ? admin.nomeAbreviado : 'Admin'}">Admin</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <div class="px-3 py-2 border-bottom">
+              <div class="fw-bold small" th:text="${admin != null ? admin.nome : ''}"></div>
+              <div class="text-muted" style="font-size:.72rem;">
+                <i class="fas fa-crown text-warning me-1"></i>Administrador
+              </div>
+            </div>
+          </li>
+          <li><a class="dropdown-item" th:href="@{/perfil}"><i class="fas fa-user-circle"></i> Perfil</a></li>
+          <li><a class="dropdown-item" th:href="@{/home}"><i class="fas fa-house"></i> Ver site</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <button type="submit" class="dropdown-item text-danger">
+                <i class="fas fa-sign-out-alt"></i> Sair
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== SIDEBAR (Admin dark) ===== -->
+<aside class="sidebar admin-sidebar" id="mainSidebar">
+  <div class="sidebar-header">
+    <div class="d-flex align-items-center gap-2">
+      <div class="sidebar-user-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"
+           th:text="${admin != null ? admin.initials : 'A'}">A</div>
+      <div>
+        <div class="sidebar-user-name" th:text="${admin != null ? admin.nomeAbreviado : 'Admin'}">Admin</div>
+        <div class="sidebar-user-role" style="font-size:.72rem;">
+          <i class="fas fa-crown text-warning me-1"></i>Administrador
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Visão Geral</div>
+    <a class="nav-link" th:href="@{/admin/dashboard}">
+      <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+
+    <div class="sidebar-section-label mt-2">Gerenciamento</div>
+    <a class="nav-link" th:href="@{/admin/usuarios}">
+      <i class="fas fa-users"></i> Usuários
+    </a>
+    <a class="nav-link" th:href="@{/admin/dicas}">
+      <i class="fas fa-lightbulb"></i> Dicas
+    </a>
+    <a class="nav-link" th:href="@{/admin/conteudos}">
+      <i class="fas fa-book-open"></i> Conteúdos
+    </a>
+    <a class="nav-link" th:href="@{/admin/comunidade}">
+      <i class="fas fa-comments"></i> Comunidade
+    </a>
+
+    <div class="sidebar-section-label mt-2">Site</div>
+    <a class="nav-link" th:href="@{/home}">
+      <i class="fas fa-globe"></i> Ver Site
+    </a>
+    <a class="nav-link" th:href="@{/perfil}">
+      <i class="fas fa-user-circle"></i> Meu Perfil
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <form th:action="@{/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" class="btn btn-sm w-100" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);">
+        <i class="fas fa-sign-out-alt me-1"></i> Sair
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main class="main-content">
+  <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-3">
+    <i class="fas fa-check-circle me-2"></i>
+    <span th:text="${success}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3">
+    <i class="fas fa-exclamation-circle me-2"></i>
+    <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <th:block th:replace="${content}"/>
+</main>
+
+<footer class="main-footer" style="background:#0f172a;margin-left:var(--sidebar-w);">
+  <span class="text-white-50">Água Consciente &mdash; Painel Administrativo &copy; 2024</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
